@@ -1,0 +1,20 @@
+# Virtual environment
+.venv/
+venv/
+
+# Raw data (re-downloadable by the pipeline; documented in data/README.md)
+data/*
+!data/README.md
+!data/fomc_dates.csv
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
