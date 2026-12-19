@@ -8,8 +8,8 @@
 | 3: Abnormal returns (Option A main, Option B secondary) | ✅ Done (committed) |
 | 4: Statistical inference (Newey–West) | ✅ Done (committed) |
 | 5: Volatility regime split | ✅ Done (committed) |
-| 6: Robustness | ⏭️ **Next** |
-| 7: Results and figures | Not started |
+| 6: Robustness | ✅ Done (committed) |
+| 7: Results and figures | ⏭️ **Next** |
 | 8: Write-up | Not started |
 
 ## Done so far
@@ -72,13 +72,28 @@
     would produce. The Phase 6 VIX-matched placebo decides.
   - Industries: 0 of 12 unadjusted p < 0.05.
 
-## Start of next session: Phase 6
-Explain the plan, then wait for "approved":
-- Placebo dates: random non-FOMC days through the same pipeline, including a VIX-matched placebo
-  difference-in-differences for the regime contrast (especially D1).
-- Alternative event windows [0,0], [0,+1] and [-1,-1]; the zero-mean model; including the
-  emergency cuts; the COVID-window sensitivity; extending the sample back to 2012.
-- Multiple-testing corrections: Holm and Benjamini–Hochberg for the industry tests and the
-  family of regime tests.
+- **Phase 6 (2026-12-19):** `src/robustness.py`, `src/placebo.py`, `src/multiple_testing.py`,
+  `scripts/06_robustness.py` and `scripts/01b_download_extended.py`. Writes `results/placebo_*.csv`,
+  `robustness_*.csv` and `multiple_testing.csv`.
+  - All checks pass: the placebo pipeline reproduces Phase 3 exactly; eligibility (1,768 days, at
+    least 6 days from any FOMC decision); matching (mean VIX gap 0.30); hand-coded Holm and BH match
+    statsmodels; the extended design has 111 events; the 2011–2013 dates were verified against the
+    Fed. Vintage check: identical.
+  - **D1 decision (pre-specified):** DiD = 0.25, placebo p = 0.72, so the D1 regime pattern is
+    volatility clustering, not an FOMC effect. Ordinary days: E[SCAR^2] = 1.86 (high VIX) vs 0.69 (low).
+  - The analytic diff-D1 t-test rejects in 30.6% of placebo studies, so it is invalid on real data.
+    The other analytic tests have size between 1% and 5.5%.
+  - Primary results unchanged in every variant and on the 2012–2025 extension (N=111).
+  - One exception: window [0,0] gives diff mean CAR = +0.47%, p = 0.048 (diff SCAR p = 0.031). It is
+    not pre-specified and not robust to the other windows.
+  - Multiple testing: 0 of 3 confirmatory tests survive Holm, and 0 of 48 exploratory tests survive
+    BH (smallest BH-adjusted p = 0.22).
 
-To rebuild: run scripts 01 to 05 in order (with `.venv\Scripts\python.exe`).
+## Start of next session: Phase 7
+Explain the plan, then wait for "approved". Produce clean, labelled tables and figures in `results/`:
+- the CAR path by event day;
+- the high vs low regime comparison with CIs;
+- the placebo distribution vs the FOMC value (especially diff D1);
+- the robustness overview.
+
+To rebuild: run scripts 01, 01b, then 02 to 06, in order (with `.venv\Scripts\python.exe`).

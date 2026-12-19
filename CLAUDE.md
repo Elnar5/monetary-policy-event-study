@@ -34,7 +34,7 @@ statistical choice** in this project.
 3. Abnormal returns (done): Option A constant-mean on Mkt-RF; Option B market model on 12 industries; AR, CAR, Var(CAR), SCAR
 4. Statistical inference (done): mean CAR / SCAR and dispersion tests D1 (SCAR^2), D2 (|SCAR|), Newey–West lag 3; primary = mean CAR and D1
 5. Volatility regime split (done): VIX at day -2, median split (16.39); primary = diff mean CAR; diff D1 awaits Phase 6 VIX-matched placebo
-6. Robustness: placebo dates, alternative windows, multiple-testing correction
+6. Robustness (done): VIX-matched placebo DiD (D1 regime pattern = volatility clustering, p=0.72), windows, zero-mean, COVID, emergency cuts, 2012 extension, Holm/BH (0 survivors)
 7. Results and figures into `results/`
 8. Write-up: `README.md` and `docs/methodology.md`
 

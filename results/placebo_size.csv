@@ -1,0 +1,6 @@
+analytic_test,share_of_placebo_studies_with_p_lt_0.05,fomc_analytic_p
+mean CAR,0.03,0.5954470075645706
+D1 (pooled),0.01,0.22506163198041548
+diff CAR (median),0.055,0.5359031583683136
+diff SCAR (median),0.034,0.3692332257767234
+diff D1 (median),0.306,0.06786905255228667

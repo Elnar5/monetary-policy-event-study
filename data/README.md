@@ -15,7 +15,9 @@ so the extra two years give room for a 250-trading-day estimation window.
 | `F-F_Research_Data_Factors_daily.csv` | Kenneth R. French Data Library | `Mkt-RF`, `SMB`, `HML`, `RF` | Trading days, **percent per day** | 3,270 (2013-01-02 to 2025-12-31) |
 | `12_Industry_Portfolios_Daily.csv` | Kenneth R. French Data Library | 12 industries, **value-weighted** (table 0) | Trading days, **percent per day** | 3,270 (same dates) |
 | `VIXCLS.csv` | FRED (St. Louis Fed) | `VIXCLS`, CBOE VIX close | Weekdays, **index points** | 3,392 (95 NaN = market holidays) |
-| `fomc_dates.csv` | Federal Reserve Board (hand-curated) | FOMC decision dates | Event list | 97 (87 scheduled + 2 unscheduled + 8 pre-sample 2014) |
+| `fomc_dates.csv` | Federal Reserve Board (hand-curated) | FOMC decision dates | Event list | 122 (87 scheduled + 2 unscheduled + 8 pre-sample 2014 + 25 extended-sample 2010–2013) |
+| `F-F_Research_Data_Factors_daily_ext.csv` | Kenneth R. French Data Library | as above | Trading days, percent | 3,900 (2010-07-01 to 2025-12-31), Phase 6 extension only |
+| `VIXCLS_ext.csv` | FRED | `VIXCLS` | Weekdays, index points | 4,045 (118 NaN = holidays), Phase 6 extension only |
 
 ## Sources and manual fallbacks
 
@@ -28,7 +30,13 @@ the table above.
 - **12 industry portfolios (daily):**
   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/12_Industry_Portfolios_Daily_CSV.zip
   The ZIP contains value-weighted *and* equal-weighted blocks; we use the **value-weighted** block.
-- **VIX:** https://fred.stlouisfed.org/series/VIXCLS (CSV: `https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS`)
+- **VIX:** https://fred.stlouisfed.org/series/VIXCLS (CSV: `https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS`).
+  If pandas-datareader's request is refused (this happened in Phase 6: "Access Denied"), `download_vix`
+  automatically falls back to that direct CSV link, so no manual step is needed.
+- **Extended sample (Phase 6):** `scripts/01b_download_extended.py` downloads the same factor and VIX
+  series from 2010-07-01 into separate `*_ext.csv` files. The main files are never overwritten, because
+  the French library revises history between vintages. Vintage check on 2026-12-19: the overlapping
+  2013–2025 values were identical to the main files.
 
 If you save a manual download, convert it to this layout: a `date` column (YYYY-MM-DD), then one
 column per series, numbers in the source's original units.
@@ -69,6 +77,15 @@ analysis), `source_url`, `note`.
   never events. Source: `federalreserve.gov/monetarypolicy/fomchistorical2014.htm`. The page also
   lists an unscheduled 2014-03-04 call, which was not a rate decision (that day's release is about
   a term-deposit offering), so it is excluded.
+- **Extended-sample rows (Phase 6 only; ignored by the main analysis via `load_fomc_dates()`):**
+  - `type = pre_sample_ext`: 2010-12-14 and the 8 meetings of 2011. These only clean the 2012
+    estimation windows.
+  - `type = scheduled_ext`: the 16 meetings of 2012–2013, which are events in the 2012–2025 extension.
+    In that extension the 2014 `pre_sample` meetings are also events.
+  - Sources: `fomchistorical2010.htm` to `fomchistorical2013.htm`. Conference calls (2011-08-01,
+    2011-11-28) and the unscheduled 2013-10-16 call were not rate decisions, so they are excluded.
+  - Rates were at the zero lower bound in 2012–2014, so those decisions concerned guidance and asset
+    purchases rather than the rate itself.
 - **Not events.** FOMC actions that were not rate decisions: the unscheduled 2019-10-04 call, the
   notation votes of 2020-03-19, 03-23, 03-31 and 08-27, and 2025-08-22.
 - **Sources.** Federal Reserve Board, "FOMC Historical Materials by Year"
@@ -77,6 +94,6 @@ analysis), `source_url`, `note`.
 - **Verification (December 2026).**
   1. Compared line by line with the Fed pages above. The 2021 historical page returned 404, so
      2021 and late 2022 were read from the calendars page.
-  2. Every one of the 97 dates has an official monetary-policy press release at
+  2. Every one of the 122 dates has an official monetary-policy press release at
      `federalreserve.gov/newsevents/pressreleases/monetaryYYYYMMDDa.htm` (HTTP 200). Dates one
      day off returned 404, so the URL check does tell real dates from wrong ones.

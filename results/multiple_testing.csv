@@ -1,0 +1,52 @@
+family,test,p,p_holm,p_bh,primary_correction,significant_after_primary_correction
+confirmatory (market),Phase 4: mean CAR,0.5954470075645706,1.0,0.5954470075645706,Holm,False
+confirmatory (market),Phase 4: D1 SCAR^2 > expected,0.22506163198041548,0.6751848959412464,0.5954470075645706,Holm,False
+confirmatory (market),Phase 5: diff mean CAR (high - low),0.5359031583683136,1.0,0.5954470075645706,Holm,False
+exploratory (industries),Phase 4: BusEq mean CAR,0.11957397248811687,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: BusEq mean SCAR (BMP),0.18459811480027158,1.0,0.46635313212700186,BH,False
+exploratory (industries),Phase 4: BusEq D1 mean SCAR^2 > expected,0.009276563491621476,0.4359984841062094,0.22263752379891544,BH,False
+exploratory (industries),Phase 4: Chems mean CAR,0.1636503308727215,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Chems mean SCAR (BMP),0.22031693092438426,1.0,0.48069148565320197,BH,False
+exploratory (industries),Phase 4: Chems D1 mean SCAR^2 > expected,0.5678663443819694,1.0,0.7912128040843156,BH,False
+exploratory (industries),Phase 4: Durbl mean CAR,0.5801478912161643,1.0,0.7912128040843156,BH,False
+exploratory (industries),Phase 4: Durbl mean SCAR (BMP),0.5240203556908276,1.0,0.7860305335362414,BH,False
+exploratory (industries),Phase 4: Durbl D1 mean SCAR^2 > expected,0.6201611735515093,1.0,0.7955363255214535,BH,False
+exploratory (industries),Phase 4: Enrgy mean CAR,0.6297995910378174,1.0,0.7955363255214535,BH,False
+exploratory (industries),Phase 4: Enrgy mean SCAR (BMP),0.8743636646045033,1.0,0.8938114412194909,BH,False
+exploratory (industries),Phase 4: Enrgy D1 mean SCAR^2 > expected,0.03055249303174096,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Hlth mean CAR,0.7774054452035247,1.0,0.8592299940207033,BH,False
+exploratory (industries),Phase 4: Hlth mean SCAR (BMP),0.8751903695274182,1.0,0.8938114412194909,BH,False
+exploratory (industries),Phase 4: Hlth D1 mean SCAR^2 > expected,0.04172147988705358,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Manuf mean CAR,0.7111026597591513,1.0,0.8378771975698875,BH,False
+exploratory (industries),Phase 4: Manuf mean SCAR (BMP),0.957299890030875,1.0,0.957299890030875,BH,False
+exploratory (industries),Phase 4: Manuf D1 mean SCAR^2 > expected,0.17012315760747626,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Money mean CAR,0.26723718206405567,1.0,0.5344743641281113,BH,False
+exploratory (industries),Phase 4: Money mean SCAR (BMP),0.1443843359806541,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Money D1 mean SCAR^2 > expected,0.008119208938195292,0.389722029033374,0.22263752379891544,BH,False
+exploratory (industries),Phase 4: NoDur mean CAR,0.12622612304144182,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: NoDur mean SCAR (BMP),0.2061715697907781,1.0,0.48069148565320197,BH,False
+exploratory (industries),Phase 4: NoDur D1 mean SCAR^2 > expected,0.16028395139773605,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Other mean CAR,0.16433969173270288,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Other mean SCAR (BMP),0.3406730655652452,1.0,0.6056410054493248,BH,False
+exploratory (industries),Phase 4: Other D1 mean SCAR^2 > expected,0.14855977715828889,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Shops mean CAR,0.16906188177050413,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Shops mean SCAR (BMP),0.1304181746622929,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Shops D1 mean SCAR^2 > expected,0.29707103330288026,1.0,0.5703763839415301,BH,False
+exploratory (industries),Phase 4: Telcm mean CAR,0.1465046812710117,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Telcm mean SCAR (BMP),0.2541566111822069,1.0,0.5304137972498231,BH,False
+exploratory (industries),Phase 4: Telcm D1 mean SCAR^2 > expected,0.10307006329207453,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 4: Utils mean CAR,0.5089149944592001,1.0,0.7860305335362414,BH,False
+exploratory (industries),Phase 4: Utils mean SCAR (BMP),0.38984514798949743,1.0,0.6683059679819956,BH,False
+exploratory (industries),Phase 4: Utils D1 mean SCAR^2 > expected,0.33744357032132966,1.0,0.6056410054493248,BH,False
+exploratory (industries),Phase 5: BusEq diff mean CAR (high - low),0.5934096030632368,1.0,0.7912128040843156,BH,False
+exploratory (industries),Phase 5: Chems diff mean CAR (high - low),0.40926220615006237,1.0,0.6773995136276895,BH,False
+exploratory (industries),Phase 5: Durbl diff mean CAR (high - low),0.7482765801793866,1.0,0.8551732344907275,BH,False
+exploratory (industries),Phase 5: Enrgy diff mean CAR (high - low),0.215488164472383,1.0,0.48069148565320197,BH,False
+exploratory (industries),Phase 5: Hlth diff mean CAR (high - low),0.08125708753861231,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 5: Manuf diff mean CAR (high - low),0.579184357948869,1.0,0.7912128040843156,BH,False
+exploratory (industries),Phase 5: Money diff mean CAR (high - low),0.16852393703527577,1.0,0.45366175361993666,BH,False
+exploratory (industries),Phase 5: NoDur diff mean CAR (high - low),0.6482766681795229,1.0,0.7978789762209513,BH,False
+exploratory (industries),Phase 5: Other diff mean CAR (high - low),0.512205899882921,1.0,0.7860305335362414,BH,False
+exploratory (industries),Phase 5: Shops diff mean CAR (high - low),0.715686772924279,1.0,0.8378771975698875,BH,False
+exploratory (industries),Phase 5: Telcm diff mean CAR (high - low),0.7890485909205583,1.0,0.8592299940207033,BH,False
+exploratory (industries),Phase 5: Utils diff mean CAR (high - low),0.8055281193944094,1.0,0.8592299940207033,BH,False

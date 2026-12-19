@@ -25,6 +25,7 @@ DATA_DIR = PROJECT_ROOT / "data"
 
 START = "2013-01-01"  # ~2 years before the first event: room for a 250-day estimation window
 END = "2025-12-31"
+EXT_START = "2010-07-01"  # Phase 6 extended sample: room for 2012 estimation windows
 
 FF_FACTORS = "F-F_Research_Data_Factors_daily"
 FF_INDUSTRIES = "12_Industry_Portfolios_Daily"
@@ -42,14 +43,16 @@ def _manual_fallback(what: str, url: str, target: Path) -> str:
     )
 
 
-def download_french(name: str, start: str = START, end: str = END) -> pd.DataFrame:
-    """Download table 0 of a Kenneth French daily dataset and save it to data/<name>.csv.
+def download_french(name: str, start: str = START, end: str = END, suffix: str = "") -> pd.DataFrame:
+    """Download table 0 of a Kenneth French daily dataset and save it to data/<name><suffix>.csv.
 
     Values are left exactly as published (percent per day, e.g. 0.52 means +0.52%).
+    suffix="_ext" is used for the Phase 6 extended sample, so the main files are never overwritten
+    (the French library revises history between vintages).
     """
     import pandas_datareader.data as web
 
-    target = DATA_DIR / f"{name}.csv"
+    target = DATA_DIR / f"{name}{suffix}.csv"
     try:
         tables = web.DataReader(name, "famafrench", start=start, end=end)
     except Exception as exc:  # network / parsing problem -> explain the fallback
@@ -62,15 +65,33 @@ def download_french(name: str, start: str = START, end: str = END) -> pd.DataFra
     return df
 
 
-def download_vix(start: str = START, end: str = END) -> pd.DataFrame:
-    """Download FRED VIXCLS and save it to data/VIXCLS.csv. Market holidays appear as NaN."""
+def _download_fred_csv(series: str, start: str, end: str) -> pd.DataFrame:
+    """Read a FRED series from its public CSV link. Missing values ('.' or empty) become NaN."""
+    import io
+
+    import requests
+
+    url = FRED_URL.format(series=series) + f"&cosd={start}&coed={end}"
+    resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (research script)"}, timeout=60)
+    resp.raise_for_status()
+    df = pd.read_csv(io.StringIO(resp.text), na_values=["."], index_col=0, parse_dates=True)
+    df.columns = [series]
+    return df.loc[start:end]
+
+
+def download_vix(start: str = START, end: str = END, suffix: str = "") -> pd.DataFrame:
+    """Download FRED VIXCLS and save it to data/VIXCLS<suffix>.csv. Market holidays appear as NaN."""
     import pandas_datareader.data as web
 
-    target = DATA_DIR / f"{FRED_VIX}.csv"
+    target = DATA_DIR / f"{FRED_VIX}{suffix}.csv"
     try:
         df = web.DataReader(FRED_VIX, "fred", start=start, end=end)
-    except Exception as exc:
-        raise RuntimeError(_manual_fallback("VIX (FRED VIXCLS)", FRED_URL.format(series=FRED_VIX), target)) from exc
+    except Exception:
+        # Fallback 1: FRED's direct CSV link (same data; pandas-datareader's request is sometimes refused)
+        try:
+            df = _download_fred_csv(FRED_VIX, start, end)
+        except Exception as exc:
+            raise RuntimeError(_manual_fallback("VIX (FRED VIXCLS)", FRED_URL.format(series=FRED_VIX), target)) from exc
     df.index.name = "date"
     df.to_csv(target)
     return df
@@ -85,13 +106,18 @@ def load_csv(name: str) -> pd.DataFrame:
     return pd.read_csv(DATA_DIR / f"{name}.csv", index_col="date", parse_dates=["date"])
 
 
-def load_fomc_dates(baseline_only: bool = False) -> pd.DataFrame:
+def load_fomc_dates(baseline_only: bool = False, include_extended: bool = False) -> pd.DataFrame:
     """Load the curated FOMC decision dates.
 
     baseline_only=True keeps only the scheduled meetings used in the main analysis
     (unscheduled emergency decisions are excluded because their timing is endogenous).
+    include_extended=False (default) drops the 2010-2013 rows (types ending in '_ext') that
+    exist only for the Phase 6 extended-sample robustness check, so the main analysis is
+    unaffected by them.
     """
     df = pd.read_csv(DATA_DIR / "fomc_dates.csv", parse_dates=["decision_date"])
+    if not include_extended:
+        df = df[~df["type"].str.endswith("_ext")]
     if baseline_only:
         df = df[df["in_baseline"] == 1]
     return df.reset_index(drop=True)
