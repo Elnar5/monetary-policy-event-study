@@ -90,3 +90,69 @@ def check_estimation_residuals_mean_zero(resid_means: pd.Series, tol: float = 1e
     """By construction (mu_hat and alpha_hat are fitted means), estimation-window ARs average 0."""
     worst = float(resid_means.abs().max())
     return worst < tol, f"largest |mean estimation-window AR| = {worst:.2e} over {len(resid_means)} fits"
+
+
+# ============================================================================================
+# Phase 4 checks
+# ============================================================================================
+
+def check_newey_west_vs_statsmodels(series: list[np.ndarray], max_lag: int = 6,
+                                    tol: float = 1e-10) -> tuple[bool, str]:
+    """Hand-coded Newey-West SE must equal statsmodels' HAC SE (OLS on a constant,
+    Bartlett kernel, small-sample correction) for every series and lags 0..max_lag."""
+    from src.inference import newey_west_se
+    worst = 0.0
+    for x in series:
+        X = np.ones((len(x), 1))
+        for L in range(max_lag + 1):
+            sm_se = sm.OLS(x, X).fit(cov_type="HAC", cov_kwds={"maxlags": L, "use_correction": True}).bse[0]
+            worst = max(worst, abs(newey_west_se(x, L) - sm_se))
+    return worst < tol, f"largest abs difference = {worst:.2e} ({len(series)} series x lags 0..{max_lag})"
+
+
+def check_expected_scar_moments() -> tuple[bool, str]:
+    """Closed-form E[SCAR^2] and E|SCAR| under no effect vs (a) large-nu limits, (b) simulation."""
+    from src.inference import expected_abs_scar, expected_scar_sq
+    rng = np.random.default_rng(SEED + 2)
+    nu = 199
+    draws = rng.standard_t(nu, 2_000_000)
+    e2, e1 = float(expected_scar_sq(nu)), float(expected_abs_scar(nu))
+    ok = (abs(float(expected_abs_scar(1e7)) - np.sqrt(2 / np.pi)) < 1e-5
+          and abs(np.mean(draws ** 2) - e2) < 0.005 and abs(np.mean(np.abs(draws)) - e1) < 0.002)
+    return ok, (f"nu=199: E[SCAR^2]={e2:.4f} (sim {np.mean(draws**2):.4f}), "
+                f"E|SCAR|={e1:.4f} (sim {np.mean(np.abs(draws)):.4f})")
+
+
+def simulate_rejection_rates(n_reps: int = 2000, n_events: int = 87, n_est: int = 200, L: int = 3,
+                             mean_effect: float = 0.0, vol_mult: float = 1.0, fat_tails: bool = False,
+                             alpha: float = 0.05, seed: int = SEED + 3) -> dict:
+    """Simulate whole studies (87 events each) and count how often each Phase 4 test rejects.
+
+    mean_effect: true CAR added to every event (percent); vol_mult: event-window volatility
+    multiplier (1 = FOMC days as noisy as normal days). With mean_effect=0 and vol_mult=1 the
+    rejection rate is the test's SIZE (should be ~5%); otherwise it is its POWER.
+    fat_tails=True draws returns from a scaled t(4) instead of a normal (stress test).
+    """
+    from src.inference import expected_abs_scar, expected_scar_sq, mean_test
+    rng = np.random.default_rng(seed)
+    mu0, sd0 = 0.05, 1.1
+    nu = n_est - 1
+    e2, e1 = float(expected_scar_sq(nu)), float(expected_abs_scar(nu))
+    rej = {"mean CAR": 0, "mean SCAR": 0, "D1 SCAR^2": 0, "D2 |SCAR|": 0}
+    for _ in range(n_reps):
+        if fat_tails:
+            z = rng.standard_t(4, (n_events, n_est + L)) / np.sqrt(2.0)  # t(4) has variance 2
+        else:
+            z = rng.standard_normal((n_events, n_est + L))
+        z[:, n_est:] *= vol_mult
+        r = mu0 + sd0 * z
+        r[:, n_est:] += mean_effect / L
+        mu = r[:, :n_est].mean(axis=1)
+        sigma = r[:, :n_est].std(axis=1, ddof=1)
+        car = (r[:, n_est:] - mu[:, None]).sum(axis=1)
+        scar = car / (sigma * np.sqrt(L + L ** 2 / n_est))
+        rej["mean CAR"] += mean_test(car)["p"] < alpha
+        rej["mean SCAR"] += mean_test(scar)["p"] < alpha
+        rej["D1 SCAR^2"] += mean_test(scar ** 2, e2, alternative="greater")["p"] < alpha
+        rej["D2 |SCAR|"] += mean_test(np.abs(scar), e1, alternative="greater")["p"] < alpha
+    return {k: v / n_reps for k, v in rej.items()}

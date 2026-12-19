@@ -6,8 +6,8 @@
 | 1: Data collection (FOMC dates, French factors + 12 industries, VIX) | ✅ Done (commit `d2c2ce0`) |
 | 2: Event study design | ✅ Done (committed) |
 | 3: Abnormal returns (Option A main, Option B secondary) | ✅ Done (committed) |
-| 4: Statistical inference (Newey–West) | ⏭️ **Next** |
-| 5: Volatility regime split | Not started |
+| 4: Statistical inference (Newey–West) | ✅ Done (committed) |
+| 5: Volatility regime split | ⏭️ **Next** |
 | 6: Robustness | Not started |
 | 7: Results and figures | Not started |
 | 8: Write-up | Not started |
@@ -38,10 +38,26 @@
     no missing values.
   - Description only, no inference yet: mean CAR over 87 events = -0.085%, SD 2.02%, SD of SCAR = 1.10.
 
-## Start of next session: Phase 4
-Explain the plan, then wait for "approved":
-- Test whether the mean CAR differs from 0, using Newey–West (HAC) standard errors.
-- Explain t-statistics, p-values and confidence intervals, and what they do and do NOT tell us.
-- Both CAR and SCAR; Option B per industry.
+- **Phase 4 (2026-12-19):** `src/inference.py`, `scripts/04_inference.py`, plus new checks in
+  `src/validation.py`. Writes `results/inference_*.csv`.
+  - All 5 checks pass: hand-coded Newey–West matches statsmodels, expected SCAR moments,
+    size about 5%, and power for both a mean effect and a dispersion effect.
+  - Primary mean test: mean CAR = -0.085%, NW SE 0.160, t = -0.53, p = 0.60, 95% CI [-0.40%, +0.23%].
+    No detectable average effect.
+  - Primary dispersion test D1: mean SCAR^2 = 1.20 vs 1.01 expected (variance ratio 1.19,
+    CI 0.69 to 1.70), p = 0.23. Dropping 2022-03-16 alone takes t from 0.76 to 0.15.
+  - The conclusion is the same for naive SE and NW lags 0 to 6, and no single event changes it.
+  - Industries: 4 of 36 unadjusted p < 0.05, all D1 (Money, BusEq, Enrgy, Hlth); about 1.8
+    expected by chance. Phase 6 applies the correction.
+  - Simulation caveats:
+    - the NW lag-3 mean test slightly over-rejects (6.4% size);
+    - D1 and D2 are conservative with fat tails (2.0% and 1.4% size);
+    - power to detect a variance ratio of 1.21 (SD x1.10) is only about 26%.
 
-To rebuild: run `scripts/01_download_data.py`, then `02_design.py`, then `03_abnormal_returns.py` (with `.venv\Scripts\python.exe`).
+## Start of next session: Phase 5
+Explain the plan, then wait for "approved":
+- Classify regimes using VIX at day -2 or earlier (no look-ahead).
+- Compare high vs low on mean CAR, mean SCAR and dispersion, and test the difference.
+- Power for the difference between regimes is limited: about 1.2% minimum detectable effect in CAR.
+
+To rebuild: run `scripts/01_download_data.py`, then `02_design.py`, `03_abnormal_returns.py`, `04_inference.py`.

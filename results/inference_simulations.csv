@@ -1,0 +1,6 @@
+scenario,mean CAR,mean SCAR,D1 SCAR^2,D2 |SCAR|
+"size: no effect, normal returns",0.0635,0.063,0.0355,0.044
+"size: no effect, fat-tailed t(4) returns",0.053,0.0525,0.0195,0.0135
+power: true mean CAR = +0.6% every event,0.8315,0.831,0.0975,0.131
+power: event-day volatility x1.5,0.0645,0.0635,0.997,0.9965
+power: event-day volatility x1.10,0.064,0.063,0.2585,0.279

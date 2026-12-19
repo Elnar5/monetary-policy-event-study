@@ -32,7 +32,7 @@ statistical choice** in this project.
 1. Data collection (done): FOMC dates (~2015–2025), Fama–French daily Mkt-RF & RF, VIX (FRED VIXCLS)
 2. Event study design (done): estimation window [-250, -30] (cleaned), event window [-1, +1]
 3. Abnormal returns (done): Option A constant-mean on Mkt-RF; Option B market model on 12 industries; AR, CAR, Var(CAR), SCAR
-4. Statistical inference: mean CAR vs zero, Newey–West (HAC) standard errors
+4. Statistical inference (done): mean CAR / SCAR and dispersion tests D1 (SCAR^2), D2 (|SCAR|), Newey–West lag 3; primary = mean CAR and D1
 5. Volatility regime split (pre-event VIX): high vs low, test the difference
 6. Robustness: placebo dates, alternative windows, multiple-testing correction
 7. Results and figures into `results/`
