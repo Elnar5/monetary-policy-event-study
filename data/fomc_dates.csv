@@ -1,4 +1,12 @@
 decision_date,meeting_dates,type,in_baseline,source_url,note
+2014-01-29,Jan 28-29,pre_sample,0,https://www.federalreserve.gov/monetarypolicy/fomchistorical2014.htm,Pre-sample: used only to remove FOMC days from 2015 estimation windows; never an event
+2014-03-19,Mar 18-19,pre_sample,0,https://www.federalreserve.gov/monetarypolicy/fomchistorical2014.htm,Pre-sample: used only to remove FOMC days from 2015 estimation windows; never an event
+2014-04-30,Apr 29-30,pre_sample,0,https://www.federalreserve.gov/monetarypolicy/fomchistorical2014.htm,Pre-sample: used only to remove FOMC days from 2015 estimation windows; never an event
+2014-06-18,Jun 17-18,pre_sample,0,https://www.federalreserve.gov/monetarypolicy/fomchistorical2014.htm,Pre-sample: used only to remove FOMC days from 2015 estimation windows; never an event
+2014-07-30,Jul 29-30,pre_sample,0,https://www.federalreserve.gov/monetarypolicy/fomchistorical2014.htm,Pre-sample: used only to remove FOMC days from 2015 estimation windows; never an event
+2014-09-17,Sep 16-17,pre_sample,0,https://www.federalreserve.gov/monetarypolicy/fomchistorical2014.htm,Pre-sample: used only to remove FOMC days from 2015 estimation windows; never an event
+2014-10-29,Oct 28-29,pre_sample,0,https://www.federalreserve.gov/monetarypolicy/fomchistorical2014.htm,Pre-sample: used only to remove FOMC days from 2015 estimation windows; never an event
+2014-12-17,Dec 16-17,pre_sample,0,https://www.federalreserve.gov/monetarypolicy/fomchistorical2014.htm,Pre-sample: used only to remove FOMC days from 2015 estimation windows; never an event
 2015-01-28,Jan 27-28,scheduled,1,https://www.federalreserve.gov/monetarypolicy/fomchistorical2015.htm,
 2015-03-18,Mar 17-18,scheduled,1,https://www.federalreserve.gov/monetarypolicy/fomchistorical2015.htm,
 2015-04-29,Apr 28-29,scheduled,1,https://www.federalreserve.gov/monetarypolicy/fomchistorical2015.htm,

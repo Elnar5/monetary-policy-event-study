@@ -15,7 +15,7 @@ so the extra two years give room for a 250-trading-day estimation window.
 | `F-F_Research_Data_Factors_daily.csv` | Kenneth R. French Data Library | `Mkt-RF`, `SMB`, `HML`, `RF` | Trading days, **percent per day** | 3,270 (2013-01-02 to 2025-12-31) |
 | `12_Industry_Portfolios_Daily.csv` | Kenneth R. French Data Library | 12 industries, **value-weighted** (table 0) | Trading days, **percent per day** | 3,270 (same dates) |
 | `VIXCLS.csv` | FRED (St. Louis Fed) | `VIXCLS`, CBOE VIX close | Weekdays, **index points** | 3,392 (95 NaN = market holidays) |
-| `fomc_dates.csv` | Federal Reserve Board (hand-curated) | FOMC decision dates | Event list | 89 (87 scheduled + 2 unscheduled) |
+| `fomc_dates.csv` | Federal Reserve Board (hand-curated) | FOMC decision dates | Event list | 97 (87 scheduled + 2 unscheduled + 8 pre-sample 2014) |
 
 ## Sources and manual fallbacks
 
@@ -54,7 +54,7 @@ column per series, numbers in the source's original units.
 ## FOMC dates (`fomc_dates.csv`)
 
 Columns: `decision_date` (second day of the meeting, the day the statement is released at
-2:00 pm ET), `meeting_dates`, `type` (scheduled/unscheduled), `in_baseline` (1 = used in the main
+2:00 pm ET), `meeting_dates`, `type` (scheduled / unscheduled / pre_sample), `in_baseline` (1 = used in the main
 analysis), `source_url`, `note`.
 
 - **Event definition.** All **scheduled** FOMC meetings from 2015 to 2025, *including* meetings
@@ -64,6 +64,11 @@ analysis), `source_url`, `note`.
   2020-03-03 and 2020-03-15. Their timing was a response to market stress, so their returns mix
   the Fed's decision with the crisis that prompted it. They are kept in the file for a sensitivity
   check. 2020-03-15 was a Sunday, so its first trading day is 2020-03-16.
+- **Pre-sample 2014 meetings (`type = pre_sample`).** The 8 scheduled 2014 meetings, added in
+  Phase 2. They are used **only** to remove FOMC days from the 2015 estimation windows and are
+  never events. Source: `federalreserve.gov/monetarypolicy/fomchistorical2014.htm`. The page also
+  lists an unscheduled 2014-03-04 call, which was not a rate decision (that day's release is about
+  a term-deposit offering), so it is excluded.
 - **Not events.** FOMC actions that were not rate decisions: the unscheduled 2019-10-04 call, the
   notation votes of 2020-03-19, 03-23, 03-31 and 08-27, and 2025-08-22.
 - **Sources.** Federal Reserve Board, "FOMC Historical Materials by Year"
@@ -72,6 +77,6 @@ analysis), `source_url`, `note`.
 - **Verification (December 2026).**
   1. Compared line by line with the Fed pages above. The 2021 historical page returned 404, so
      2021 and late 2022 were read from the calendars page.
-  2. Every one of the 89 dates has an official monetary-policy press release at
+  2. Every one of the 97 dates has an official monetary-policy press release at
      `federalreserve.gov/newsevents/pressreleases/monetaryYYYYMMDDa.htm` (HTTP 200). Dates one
      day off returned 404, so the URL check does tell real dates from wrong ones.

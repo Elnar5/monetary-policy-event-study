@@ -30,7 +30,7 @@ statistical choice** in this project.
 ## Phases
 0. Foundation (environment, structure): done
 1. Data collection (done): FOMC dates (~2015–2025), Fama–French daily Mkt-RF & RF, VIX (FRED VIXCLS)
-2. Event study design: estimation window (e.g. [-250, -30]) and event window (e.g. [-1, +1])
+2. Event study design (done): estimation window [-250, -30] (cleaned), event window [-1, +1]
 3. Market model and abnormal returns (AR, CAR)
 4. Statistical inference: mean CAR vs zero, Newey–West (HAC) standard errors
 5. Volatility regime split (pre-event VIX): high vs low, test the difference
@@ -41,7 +41,28 @@ statistical choice** in this project.
 ## Design decisions and notes (carry these forward)
 - **Events.** 87 scheduled FOMC decisions from 2015 to 2025, holds included. The 2 emergency cuts
   of 2020 are in `data/fomc_dates.csv` with `in_baseline=0`, for a Phase 6 sensitivity check.
-- **Day 0** = decision date (statement released 2:00 pm ET, during trading hours).
+- **Day 0** = decision date (statement released 2:00 pm ET, during trading hours). If the
+  decision date is not a trading day (2020-03-15, a Sunday), day 0 is the next trading day.
+- **Windows (Phase 2, `src/design.py`).** All windows are in trading days on the French calendar.
+  - Estimation window: [-250, -30], 221 days. The [-1, +1] days around every OTHER FOMC decision
+    are removed, leaving 196 to 203 clean days per event.
+  - Event window: [-1, +1].
+  - The 8 scheduled 2014 meetings are in `fomc_dates.csv` as `type=pre_sample`, used only for this
+    cleaning and never as events.
+  - 7 baseline events (2020-04-29 to 2021-01-27) have the COVID crash period in their estimation
+    window. They are kept and flagged (`est_contains_covid_crash`); Phase 6 tests their influence.
+- **Phase 5 timing rule:** the event window starts at day -1, so the regime-classifying VIX must
+  be measured at **day -2 or earlier** (no look-ahead).
+- **Phase 6 checklist so far:**
+  - alternative windows [0,0], [0,+1], [-1,-1];
+  - a zero-mean version of Option A (AR = Mkt-RF);
+  - excluding or shortening for the COVID-affected windows;
+  - including the 2 emergency cuts;
+  - extending the sample back to 2012;
+  - a multiple-testing correction for the 12 industries in Option B.
+- **Future work (README limitations, not in this version):**
+  - intraday data with tight windows around 2:00 pm;
+  - the size and direction of the policy surprise from fed funds futures (Kuttner 2001).
 - **Main analysis (Option A):** constant-mean model on the aggregate market. A market model on the
   market itself is degenerate (beta = 1, AR = 0).
 - **Secondary analysis (Option B):** market model on the 12 French industry portfolios
