@@ -32,7 +32,13 @@ the table above.
   The ZIP contains value-weighted *and* equal-weighted blocks; we use the **value-weighted** block.
 - **VIX:** https://fred.stlouisfed.org/series/VIXCLS (CSV: `https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS`).
   If pandas-datareader's request is refused (this happened in Phase 6: "Access Denied"), `download_vix`
-  automatically falls back to that direct CSV link, so no manual step is needed.
+  automatically falls back to that direct CSV link. On 2026-12-19 FRED refused **both** routes (HTTP 403
+  to automated clients). If that happens:
+  1. Open the CSV link in a browser. Keep the rows from 2013-01-01 to 2025-12-31 and save them as
+     `data/VIXCLS.csv`. For the extension, keep 2010-07-01 to 2025-12-31 and save as `data/VIXCLS_ext.csv`.
+  2. FRED's CSV has the columns `observation_date,VIXCLS`. Rename the first column to `date`, and leave
+     missing values (holidays) empty.
+  3. Rerun `scripts/run_all.py` **without** `--download`. With the flag, it would try FRED again.
 - **Extended sample (Phase 6):** `scripts/01b_download_extended.py` downloads the same factor and VIX
   series from 2010-07-01 into separate `*_ext.csv` files. The main files are never overwritten, because
   the French library revises history between vintages. Vintage check on 2026-12-19: the overlapping

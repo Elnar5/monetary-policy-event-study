@@ -10,7 +10,7 @@
 | 5: Volatility regime split | ✅ Done (committed) |
 | 6: Robustness | ✅ Done (committed) |
 | 7: Results and figures | ✅ Done (committed) |
-| 8: Write-up | ⏭️ **Next** |
+| 8: Write-up | ✅ Done |
 
 ## Done so far
 - **Phase 0:** Python 3.13.1 venv. Every package imports, pandas-datareader included (`setuptools`
@@ -100,12 +100,27 @@
     - Every PNG was inspected, and the overlaps found were fixed.
     - `run_all.py` reruns 02 to 07 in about 43 s, and every committed result reproduces exactly.
 
-## Start of next session: Phase 8
-Explain the plan, then wait for "approved".
-- Write `README.md`: problem, data, method, how to reproduce, results with the figures, an honest
-  limitations section (association vs causation; small sample of 87 events, about 43 per regime;
-  MDD about 1.2%; daily data; no fed funds futures surprise measure; the [0,0] exception), and
-  next steps.
-- Write `docs/methodology.md`: the statistics explained for interview preparation.
+- **Phase 8 (2026-12-19):** `README.md`, `docs/methodology.md`, `notebooks/walkthrough.ipynb`, `LICENSE` (MIT).
+  - README leads with the findings and Figure 3. The author line is a `<your name>` placeholder,
+    and so is the LICENSE copyright line.
+  - methodology.md is the teaching document: 18 sections and 21 interview questions with model answers.
+  - Accuracy checks:
+    1. Number audit: 82 key numbers recomputed from `results/` and `data/`, and all match. Fixes made:
+       - noise table now uses σ = 1.16 (2015–2025), not 1.10 (2013–2025);
+       - placebo mean CAR is +0.025;
+       - rejection rates are quoted exactly (6.35%, 3.55%).
+    2. Links: 26 relative links and anchors, 0 broken. External: the French library and Fed pages
+       return 200; FRED blocks automated clients.
+    3. Clean clone + fresh venv + `pip install -r requirements.txt` + full pipeline:
+       - all built-in checks pass;
+       - all 42 committed result files reproduce byte for byte;
+       - the French data re-downloaded today are byte-identical to the committed vintage;
+       - FRED returned 403 to both automatic VIX routes on 2026-12-19, so VIX used the documented
+         manual fallback (a copy of `data/VIXCLS*.csv`).
+    4. Read-through for README readers and for interview use. Q9 wording was fixed.
+
+## Project status: complete (Phases 0–8)
+Possible follow-up, not started and needing approval: add Cboe's own VIX history CSV as a third
+automatic download route, because FRED now blocks automated requests.
 
 To rebuild everything: `.venv\Scripts\python.exe scripts\run_all.py` (add `--download` to refresh the data).
