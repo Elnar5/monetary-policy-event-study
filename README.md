@@ -2,7 +2,7 @@
 
 An event study of US equity reactions to FOMC interest-rate decisions in high- and low-volatility regimes, 2015–2025.
 
-**Author:** `<your name>` · **Language:** Python 3.13 · **Reproduce:** `python scripts/run_all.py` (about 45 seconds)
+**Author:** Elnar Babayev · **Language:** Python 3.13 · **Reproduce:** `python scripts/run_all.py` (about 45 seconds)
 
 ---
 
