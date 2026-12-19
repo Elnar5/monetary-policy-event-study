@@ -7,8 +7,8 @@
 | 2: Event study design | ✅ Done (committed) |
 | 3: Abnormal returns (Option A main, Option B secondary) | ✅ Done (committed) |
 | 4: Statistical inference (Newey–West) | ✅ Done (committed) |
-| 5: Volatility regime split | ⏭️ **Next** |
-| 6: Robustness | Not started |
+| 5: Volatility regime split | ✅ Done (committed) |
+| 6: Robustness | ⏭️ **Next** |
 | 7: Results and figures | Not started |
 | 8: Write-up | Not started |
 
@@ -54,10 +54,31 @@
     - D1 and D2 are conservative with fat tails (2.0% and 1.4% size);
     - power to detect a variance ratio of 1.21 (SD x1.10) is only about 26%.
 
-## Start of next session: Phase 5
-Explain the plan, then wait for "approved":
-- Classify regimes using VIX at day -2 or earlier (no look-ahead).
-- Compare high vs low on mean CAR, mean SCAR and dispersion, and test the difference.
-- Power for the difference between regimes is limited: about 1.2% minimum detectable effect in CAR.
+- **Phase 5 (2026-12-19):** `src/regimes.py`, `scripts/05_regimes.py`, `hac_regression` and
+  `difference_test` in `src/inference.py`. Writes `results/regime_*.csv`.
+  - All 4 checks pass:
+    - hand-coded regression NW matches statsmodels;
+    - the dummy coefficient equals the difference in means;
+    - size 5.3%, 6.0% and 5.7%;
+    - power at the estimated MDD is 0.67, which only just passes. The NW SE in our data is smaller
+      than an independence-based SE, so the realistic MDD is about 1.2%, not 1.05%.
+  - Classification: median VIX(-2) = 16.39, giving 43 high and 44 low. Regimes cluster by era:
+    2020–2022 has 22 high and 1 low; 2017 has 0 high and 8 low.
+  - PRIMARY, diff mean CAR (high - low): +0.23%, 95% CI [-0.51%, +0.97%], p = 0.54. No detectable
+    difference, and the sign changes across threshold rules.
+  - Companion, diff mean SCAR: +0.19, p = 0.37.
+  - Secondary, diff D1: +0.79, p = 0.068. It is significant under the trailing (p = 0.004), avg5
+    and continuous rules. NOT interpreted yet: this is the pattern volatility clustering alone
+    would produce. The Phase 6 VIX-matched placebo decides.
+  - Industries: 0 of 12 unadjusted p < 0.05.
 
-To rebuild: run `scripts/01_download_data.py`, then `02_design.py`, `03_abnormal_returns.py`, `04_inference.py`.
+## Start of next session: Phase 6
+Explain the plan, then wait for "approved":
+- Placebo dates: random non-FOMC days through the same pipeline, including a VIX-matched placebo
+  difference-in-differences for the regime contrast (especially D1).
+- Alternative event windows [0,0], [0,+1] and [-1,-1]; the zero-mean model; including the
+  emergency cuts; the COVID-window sensitivity; extending the sample back to 2012.
+- Multiple-testing corrections: Holm and Benjamini–Hochberg for the industry tests and the
+  family of regime tests.
+
+To rebuild: run scripts 01 to 05 in order (with `.venv\Scripts\python.exe`).

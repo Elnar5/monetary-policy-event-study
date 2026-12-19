@@ -1,0 +1,3 @@
+scenario,diff mean CAR,diff mean SCAR,diff D1
+no true difference,0.053,0.06,0.057
+true diff in CAR = 1.05% (estimated MDD),0.6695,0.06,0.057

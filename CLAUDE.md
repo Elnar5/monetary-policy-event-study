@@ -33,7 +33,7 @@ statistical choice** in this project.
 2. Event study design (done): estimation window [-250, -30] (cleaned), event window [-1, +1]
 3. Abnormal returns (done): Option A constant-mean on Mkt-RF; Option B market model on 12 industries; AR, CAR, Var(CAR), SCAR
 4. Statistical inference (done): mean CAR / SCAR and dispersion tests D1 (SCAR^2), D2 (|SCAR|), Newey–West lag 3; primary = mean CAR and D1
-5. Volatility regime split (pre-event VIX): high vs low, test the difference
+5. Volatility regime split (done): VIX at day -2, median split (16.39); primary = diff mean CAR; diff D1 awaits Phase 6 VIX-matched placebo
 6. Robustness: placebo dates, alternative windows, multiple-testing correction
 7. Results and figures into `results/`
 8. Write-up: `README.md` and `docs/methodology.md`

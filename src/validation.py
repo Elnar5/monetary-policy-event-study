@@ -156,3 +156,56 @@ def simulate_rejection_rates(n_reps: int = 2000, n_events: int = 87, n_est: int 
         rej["D1 SCAR^2"] += mean_test(scar ** 2, e2, alternative="greater")["p"] < alpha
         rej["D2 |SCAR|"] += mean_test(np.abs(scar), e1, alternative="greater")["p"] < alpha
     return {k: v / n_reps for k, v in rej.items()}
+
+
+# ============================================================================================
+# Phase 5 checks
+# ============================================================================================
+
+def check_hac_regression_vs_statsmodels(cases: list[tuple[np.ndarray, np.ndarray]],
+                                        max_lag: int = 6, tol: float = 1e-10) -> tuple[bool, str]:
+    """Hand-coded regression Newey-West (and classic OLS) SEs must equal statsmodels'."""
+    from src.inference import hac_regression
+    worst = 0.0
+    for y, X in cases:
+        ref = sm.OLS(y, X).fit()
+        worst = max(worst, np.max(np.abs(hac_regression(y, X, None)["se"] - ref.bse)),
+                    np.max(np.abs(hac_regression(y, X, None)["params"] - ref.params)))
+        for L in range(max_lag + 1):
+            sm_se = sm.OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": L, "use_correction": True}).bse
+            worst = max(worst, np.max(np.abs(hac_regression(y, X, L)["se"] - sm_se)))
+    return worst < tol, f"largest abs difference = {worst:.2e} ({len(cases)} regressions x classic + lags 0..{max_lag})"
+
+
+def check_dummy_equals_difference(y: np.ndarray, high: np.ndarray) -> tuple[bool, str]:
+    """The dummy coefficient must equal mean(high) - mean(low) exactly (pure algebra)."""
+    from src.inference import difference_test
+    r = difference_test(y, high)
+    direct = y[high == 1].mean() - y[high == 0].mean()
+    return abs(r["diff"] - direct) < 1e-12, f"dummy coefficient {r['diff']:.6f} vs direct difference {direct:.6f}"
+
+
+def simulate_regime_tests(sd_low: float, sd_high: float, n_reps: int = 2000, n_events: int = 87,
+                          true_diff: float = 0.0, persistence: float = 0.8, nu: int = 199,
+                          alpha: float = 0.05, seed: int = SEED + 4) -> dict:
+    """Simulated studies that mimic the real complications:
+    * regimes cluster in time: a latent 'VIX' follows an AR(1) with the given persistence and
+      the median split defines High (so high-VIX events bunch together, as in 2020 and 2022);
+    * high-VIX CARs are noisier (sd_high vs sd_low, calibrated on the real data).
+    Returns rejection rates of the three regime tests. true_diff=0 gives SIZE, else POWER (CAR)."""
+    from src.inference import difference_test, expected_scar_sq
+    rng = np.random.default_rng(seed)
+    e2 = float(expected_scar_sq(nu))
+    rej = {"diff mean CAR": 0, "diff mean SCAR": 0, "diff D1": 0}
+    for _ in range(n_reps):
+        z = np.empty(n_events)
+        z[0] = rng.standard_normal()
+        for t in range(1, n_events):
+            z[t] = persistence * z[t - 1] + np.sqrt(1 - persistence ** 2) * rng.standard_normal()
+        high = (z > np.median(z)).astype(float)
+        car = np.where(high == 1, sd_high, sd_low) * rng.standard_normal(n_events) + true_diff * high
+        scar = rng.standard_t(nu, n_events)
+        rej["diff mean CAR"] += difference_test(car, high)["p"] < alpha
+        rej["diff mean SCAR"] += difference_test(scar, high)["p"] < alpha
+        rej["diff D1"] += difference_test(scar ** 2 - e2, high)["p"] < alpha
+    return {k: v / n_reps for k, v in rej.items()}

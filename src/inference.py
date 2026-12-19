@@ -105,3 +105,60 @@ def expected_abs_scar(nu: np.ndarray) -> np.ndarray:
     nu = np.asarray(nu, dtype=float)
     log_ratio = gammaln((nu + 1) / 2) - gammaln(nu / 2)
     return 2 * np.sqrt(nu) * np.exp(log_ratio) / (np.sqrt(np.pi) * (nu - 1))
+
+
+# --------------------------------------------------------------------------------------------
+# Phase 5: regression with Newey-West standard errors (for differences between regimes)
+# --------------------------------------------------------------------------------------------
+
+def hac_regression(y: np.ndarray, X: np.ndarray, lags: int | None = DEFAULT_LAGS) -> dict:
+    """OLS of y on X with Newey-West (HAC) standard errors, written out step by step.
+
+    Step 1  b = (X'X)^-1 X'y and residuals u = y - Xb
+    Step 2  g_t = x_t * u_t  (each observation's contribution to the estimating equations)
+    Step 3  S = sum_t g_t g_t' + sum_{k=1..lags} w_k * sum_t (g_t g_{t-k}' + g_{t-k} g_t'),
+            Bartlett weights w_k = 1 - k/(lags+1)
+    Step 4  Var(b) = (X'X)^-1 S (X'X)^-1 * n/(n-K)   ("sandwich", small-sample corrected)
+    lags=None gives classic OLS SEs (equal noise, independence).
+    Rows of y and X must be in time order.
+    """
+    y = np.asarray(y, dtype=float)
+    X = np.asarray(X, dtype=float)
+    n, K = X.shape
+    xtx_inv = np.linalg.inv(X.T @ X)
+    b = xtx_inv @ X.T @ y
+    u = y - X @ b
+    if lags is None:
+        V = (u @ u) / (n - K) * xtx_inv
+    else:
+        g = X * u[:, None]
+        S = g.T @ g
+        for k in range(1, lags + 1):
+            G = g[k:].T @ g[:-k]
+            S += (1 - k / (lags + 1)) * (G + G.T)
+        V = xtx_inv @ S @ xtx_inv * n / (n - K)
+    return {"params": b, "se": np.sqrt(np.diag(V)), "df": n - K, "n": n}
+
+
+def difference_test(y: np.ndarray, high: np.ndarray, lags: int | None = DEFAULT_LAGS,
+                    level: float = 0.95, power: float = 0.80) -> dict:
+    """Difference in means (high - low) via the regression y = a + b*High + e, Newey-West SEs.
+
+    a = mean of the low group; b = mean(high) - mean(low).
+    Also returns the minimum detectable difference (MDD): the true |difference| that a
+    two-sided 5% test would detect with 80% probability, = (t_0.975 + t_0.80) * SE (about 2.8 SE).
+    """
+    y = np.asarray(y, dtype=float)
+    high = np.asarray(high, dtype=float)
+    X = np.column_stack([np.ones_like(high), high])
+    r = hac_regression(y, X, lags)
+    b, se, df = r["params"][1], r["se"][1], r["df"]
+    t = b / se
+    q = stats.t.ppf(0.5 + level / 2, df)
+    return {
+        "n_high": int(high.sum()), "n_low": int((1 - high).sum()),
+        "mean_high": y[high == 1].mean(), "mean_low": y[high == 0].mean(),
+        "diff": b, "se": se, "t": t, "df": df, "p": 2 * stats.t.sf(abs(t), df),
+        "ci_low": b - q * se, "ci_high": b + q * se,
+        "mdd": (q + stats.t.ppf(power, df)) * se, "lags": lags,
+    }
