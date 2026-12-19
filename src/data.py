@@ -7,6 +7,8 @@ Sources
     - "12_Industry_Portfolios_Daily"     -> 12 industry portfolio returns (daily, in PERCENT);
       we keep table 0 = value-weighted returns.
 * FRED (Federal Reserve Bank of St. Louis): series VIXCLS = CBOE VIX daily close (index points).
+  Last-resort fallback: Cboe's own VIX history file (the original source of VIXCLS; identical
+  closes, checked on 2026-12-19), put on FRED's weekday calendar so the saved file has the same layout.
 * data/fomc_dates.csv: hand-curated FOMC decision dates (see data/README.md).
 
 Every download function saves an untouched copy of what the source returned into data/,
@@ -33,6 +35,7 @@ FRED_VIX = "VIXCLS"
 
 FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/{name}_CSV.zip"
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
+CBOE_VIX_URL = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
 
 
 def _manual_fallback(what: str, url: str, target: Path) -> str:
@@ -79,19 +82,62 @@ def _download_fred_csv(series: str, start: str, end: str) -> pd.DataFrame:
     return df.loc[start:end]
 
 
+def _download_cboe_vix(start: str, end: str) -> pd.DataFrame:
+    """Read the VIX daily close from Cboe's own history file, in FRED's VIXCLS layout.
+
+    Cboe publishes only trading days (DATE in MM/DD/YYYY, CLOSE in index points). FRED lists every
+    weekday and leaves market holidays empty, so the closes are placed on the weekday calendar and
+    holidays become NaN. The result has the same rows, column name and values as FRED's file
+    (verified 2026-12-19: identical on every day of 2010-07-01..2025-12-31, holidays included).
+    """
+    import io
+
+    import requests
+
+    resp = requests.get(CBOE_VIX_URL, headers={"User-Agent": "Mozilla/5.0 (research script)"}, timeout=60)
+    resp.raise_for_status()
+    raw = pd.read_csv(io.StringIO(resp.text))
+    close = pd.Series(raw["CLOSE"].to_numpy(dtype=float),
+                      index=pd.to_datetime(raw["DATE"], format="%m/%d/%Y"))
+    weekdays = pd.bdate_range(start, end)
+    # Guard: the file must cover the whole requested range, otherwise missing days would
+    # silently look like holidays.
+    if close.index.min() > weekdays[0] + pd.Timedelta(days=7) or close.index.max() < weekdays[-1] - pd.Timedelta(days=7):
+        raise ValueError(f"Cboe VIX history covers {close.index.min().date()}..{close.index.max().date()}, "
+                         f"not the requested {start}..{end}")
+    return close.reindex(weekdays).to_frame(FRED_VIX)
+
+
 def download_vix(start: str = START, end: str = END, suffix: str = "") -> pd.DataFrame:
-    """Download FRED VIXCLS and save it to data/VIXCLS<suffix>.csv. Market holidays appear as NaN."""
+    """Download the VIX daily close and save it to data/VIXCLS<suffix>.csv. Market holidays appear as NaN.
+
+    Routes, in order (each tried only if the previous one fails):
+      1. FRED VIXCLS via pandas-datareader;
+      2. FRED's direct CSV link (pandas-datareader's request is sometimes refused);
+      3. Cboe's own VIX history file (FRED sometimes refuses all automated requests).
+    All three give the same values; the route used is printed.
+    """
     import pandas_datareader.data as web
 
     target = DATA_DIR / f"{FRED_VIX}{suffix}.csv"
-    try:
-        df = web.DataReader(FRED_VIX, "fred", start=start, end=end)
-    except Exception:
-        # Fallback 1: FRED's direct CSV link (same data; pandas-datareader's request is sometimes refused)
+    routes = [
+        ("FRED via pandas-datareader", lambda: web.DataReader(FRED_VIX, "fred", start=start, end=end)),
+        ("FRED direct CSV", lambda: _download_fred_csv(FRED_VIX, start, end)),
+        ("Cboe VIX_History.csv", lambda: _download_cboe_vix(start, end)),
+    ]
+    errors = []
+    for label, fetch in routes:
         try:
-            df = _download_fred_csv(FRED_VIX, start, end)
-        except Exception as exc:
-            raise RuntimeError(_manual_fallback("VIX (FRED VIXCLS)", FRED_URL.format(series=FRED_VIX), target)) from exc
+            df = fetch()
+            break
+        except Exception as exc:  # network refusal / parsing problem -> try the next route
+            errors.append(f"{label}: {type(exc).__name__}: {str(exc).splitlines()[0][:150]}")
+    else:
+        raise RuntimeError(_manual_fallback("VIX (FRED VIXCLS)", FRED_URL.format(series=FRED_VIX), target)
+                           + "\nRoutes tried:\n  " + "\n  ".join(errors))
+    for e in errors:
+        print(f"VIX route failed -> {e}")
+    print(f"VIX source used: {label}")
     df.index.name = "date"
     df.to_csv(target)
     return df

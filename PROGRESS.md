@@ -119,8 +119,18 @@
          manual fallback (a copy of `data/VIXCLS*.csv`).
     4. Read-through for README readers and for interview use. Q9 wording was fixed.
 
-## Project status: complete (Phases 0–8)
-Possible follow-up, not started and needing approval: add Cboe's own VIX history CSV as a third
-automatic download route, because FRED now blocks automated requests.
+- **Follow-up (2026-12-19): Cboe VIX fallback.** `src/data.py` now tries VIX routes in order:
+  FRED via pandas-datareader, then FRED's direct CSV, then Cboe's `VIX_History.csv`
+  (`_download_cboe_vix`, placed on FRED's weekday calendar). It prints the route used.
+  - Before wiring it in: Cboe's CLOSE equalled the committed VIXCLS on every day of 2010-07..2025-12
+    (largest difference 0, same holidays). The Cboe route's saved files are byte-identical to the
+    committed ones.
+  - Clean clone + fresh venv + `run_all.py --download`: the whole pipeline ran with no manual step,
+    and all 42 result files reproduce byte for byte.
+    - FRED was intermittent: the main VIX file came via FRED's CSV route, the extended one via Cboe.
+    - FRED's CSV route omits the empty 2013-01-01 holiday row: 3,391 vs 3,392 rows, all values equal.
+      This is pre-existing behaviour with no effect on any result, and it was left unchanged.
+
+## Project status: complete (Phases 0–8 + Cboe VIX fallback)
 
 To rebuild everything: `.venv\Scripts\python.exe scripts\run_all.py` (add `--download` to refresh the data).

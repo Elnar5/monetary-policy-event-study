@@ -35,7 +35,7 @@ Why it is interesting: policymakers and investors often argue that central-bank 
 |---|---|---|---|
 | [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) | Daily Fama–French factors: `Mkt-RF`, `RF` | Market excess return | 2013–2025 (2010–2025 for the extension) |
 | Kenneth R. French Data Library | 12 industry portfolios, daily, value-weighted | Secondary (industry) analysis | 2013–2025 |
-| [FRED](https://fred.stlouisfed.org/series/VIXCLS) | `VIXCLS`, CBOE VIX daily close | Volatility regime | 2013–2025 (2010–2025 for the extension) |
+| [FRED](https://fred.stlouisfed.org/series/VIXCLS) (fallback: [Cboe](https://www.cboe.com/tradable_products/vix/vix_historical_data/)) | `VIXCLS`, Cboe VIX daily close | Volatility regime | 2013–2025 (2010–2025 for the extension) |
 | [Federal Reserve Board](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) | FOMC meeting calendars | Event dates | 2010–2025 |
 
 - **Events.** 87 **scheduled** FOMC decisions from 2015 to 2025, including meetings where rates were left unchanged.
@@ -162,7 +162,7 @@ python scripts/run_all.py              # later runs: reuses data/ (about 45 s)
 
 - `run_all.py` runs steps 01 to 07 in order. Each step runs its own validation checks and stops the pipeline if any check fails.
 - Tested with Python 3.13.1 and the exact versions in `requirements.txt`; `requirements-lock.txt` pins the full dependency tree.
-- If FRED refuses the automated VIX request, the code tries FRED's direct CSV link. FRED sometimes blocks automated requests altogether (it did on 2026-12-19). In that case the script stops and names the file to download in a browser and where to save it, `data/VIXCLS.csv`; see [data/README.md](data/README.md). Then rerun `python scripts/run_all.py`.
+- **VIX download routes.** FRED sometimes refuses automated requests; on 2026-12-19 it refused all of them. The code therefore tries three routes in order: FRED via pandas-datareader, FRED's direct CSV, and Cboe's own VIX history file. Cboe is the original source of FRED's `VIXCLS`, and its closes are identical on every day of the sample, so the saved file is byte for byte the same. Only if all three fail does the script stop and name the file to download by hand; see [data/README.md](data/README.md).
 
 ## Repository structure
 
@@ -201,6 +201,6 @@ src/                  reusable, documented functions:
 
 ## Data credits and license
 
-Market factors and industry portfolios: Kenneth R. French Data Library. VIX: Cboe Global Markets, via FRED (Federal Reserve Bank of St. Louis). FOMC dates: Board of Governors of the Federal Reserve System. Raw data are downloaded by the code and not included in this repository.
+Market factors and industry portfolios: Kenneth R. French Data Library. VIX: Cboe Global Markets, via FRED (Federal Reserve Bank of St. Louis), or directly from Cboe as a fallback. FOMC dates: Board of Governors of the Federal Reserve System. Raw data are downloaded by the code and not included in this repository.
 
 Code is released under the [MIT License](LICENSE).

@@ -31,9 +31,19 @@ the table above.
   https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/12_Industry_Portfolios_Daily_CSV.zip
   The ZIP contains value-weighted *and* equal-weighted blocks; we use the **value-weighted** block.
 - **VIX:** https://fred.stlouisfed.org/series/VIXCLS (CSV: `https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS`).
-  If pandas-datareader's request is refused (this happened in Phase 6: "Access Denied"), `download_vix`
-  automatically falls back to that direct CSV link. On 2026-12-19 FRED refused **both** routes (HTTP 403
-  to automated clients). If that happens:
+  `download_vix` tries three routes in order and prints which one it used:
+  1. FRED via pandas-datareader;
+  2. FRED's direct CSV link (pandas-datareader was refused in Phase 6: "Access Denied");
+  3. **Cboe's own VIX history file**, https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv.
+     FRED refused both of its routes on 2026-12-19 (HTTP 403 to automated clients).
+     - Cboe calculates the VIX and is FRED's source for `VIXCLS`. On 2026-12-19 Cboe's `CLOSE` equalled
+       `VIXCLS` on every day of 2010-07-01..2025-12-31, with a largest difference of exactly 0, and the
+       two sources have the same holidays.
+     - Cboe lists trading days only, so the code places its closes on FRED's weekday calendar, with
+       holidays left empty. The saved `VIXCLS.csv` and `VIXCLS_ext.csv` were byte-identical to the
+       FRED-downloaded files.
+
+  Manual fallback, only if all three routes fail:
   1. Open the CSV link in a browser. Keep the rows from 2013-01-01 to 2025-12-31 and save them as
      `data/VIXCLS.csv`. For the extension, keep 2010-07-01 to 2025-12-31 and save as `data/VIXCLS_ext.csv`.
   2. FRED's CSV has the columns `observation_date,VIXCLS`. Rename the first column to `date`, and leave
