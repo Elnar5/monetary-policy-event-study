@@ -64,3 +64,18 @@ def primary_tests(df: pd.DataFrame, high_col: str = "high_median") -> list[dict]
                     "ci_low": d["ci_low"], "ci_high": d["ci_high"], "n": d["n_high"] + d["n_low"],
                     "n_high": d["n_high"], "mdd": d["mdd"]})
     return out
+
+
+def market_daily_ar(r: np.ndarray, day0_pos, exclusions: dict, days: tuple[int, int] = (-5, 5)) -> np.ndarray:
+    """Daily constant-mean ARs for days days[0]..days[1] around each event (rows = events).
+
+    Uses exactly the same estimation windows and mu_hat as the main analysis; days outside
+    [-1, +1] are DESCRIPTIVE context for Figure 1 only (no test is run on them).
+    """
+    rel = np.arange(days[0], days[1] + 1)
+    out = np.empty((len(day0_pos), rel.size))
+    for i, p in enumerate(np.asarray(day0_pos)):
+        est, _ = estimation_positions(int(p), exclusions)
+        mu = fit_constant_mean(r[est])["mu"]
+        out[i] = abnormal_constant_mean(r[int(p) + rel], mu)
+    return out

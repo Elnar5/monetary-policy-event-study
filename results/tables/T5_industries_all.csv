@@ -1,0 +1,49 @@
+Test,Raw p,BH-adjusted p,Holm-adjusted p,Significant after BH
+Phase 4: Money D1 mean SCAR^2 > expected,0.008,0.223,0.390,no
+Phase 4: BusEq D1 mean SCAR^2 > expected,0.009,0.223,0.436,no
+Phase 4: Enrgy D1 mean SCAR^2 > expected,0.031,0.454,1.000,no
+Phase 4: Hlth D1 mean SCAR^2 > expected,0.042,0.454,1.000,no
+Phase 5: Hlth diff mean CAR (high - low),0.081,0.454,1.000,no
+Phase 4: Telcm D1 mean SCAR^2 > expected,0.103,0.454,1.000,no
+Phase 4: BusEq mean CAR,0.120,0.454,1.000,no
+Phase 4: NoDur mean CAR,0.126,0.454,1.000,no
+Phase 4: Shops mean SCAR (BMP),0.130,0.454,1.000,no
+Phase 4: Money mean SCAR (BMP),0.144,0.454,1.000,no
+Phase 4: Telcm mean CAR,0.147,0.454,1.000,no
+Phase 4: Other D1 mean SCAR^2 > expected,0.149,0.454,1.000,no
+Phase 4: NoDur D1 mean SCAR^2 > expected,0.160,0.454,1.000,no
+Phase 4: Chems mean CAR,0.164,0.454,1.000,no
+Phase 4: Other mean CAR,0.164,0.454,1.000,no
+Phase 5: Money diff mean CAR (high - low),0.169,0.454,1.000,no
+Phase 4: Shops mean CAR,0.169,0.454,1.000,no
+Phase 4: Manuf D1 mean SCAR^2 > expected,0.170,0.454,1.000,no
+Phase 4: BusEq mean SCAR (BMP),0.185,0.466,1.000,no
+Phase 4: NoDur mean SCAR (BMP),0.206,0.481,1.000,no
+Phase 5: Enrgy diff mean CAR (high - low),0.215,0.481,1.000,no
+Phase 4: Chems mean SCAR (BMP),0.220,0.481,1.000,no
+Phase 4: Telcm mean SCAR (BMP),0.254,0.530,1.000,no
+Phase 4: Money mean CAR,0.267,0.534,1.000,no
+Phase 4: Shops D1 mean SCAR^2 > expected,0.297,0.570,1.000,no
+Phase 4: Utils D1 mean SCAR^2 > expected,0.337,0.606,1.000,no
+Phase 4: Other mean SCAR (BMP),0.341,0.606,1.000,no
+Phase 4: Utils mean SCAR (BMP),0.390,0.668,1.000,no
+Phase 5: Chems diff mean CAR (high - low),0.409,0.677,1.000,no
+Phase 4: Utils mean CAR,0.509,0.786,1.000,no
+Phase 5: Other diff mean CAR (high - low),0.512,0.786,1.000,no
+Phase 4: Durbl mean SCAR (BMP),0.524,0.786,1.000,no
+Phase 4: Chems D1 mean SCAR^2 > expected,0.568,0.791,1.000,no
+Phase 5: Manuf diff mean CAR (high - low),0.579,0.791,1.000,no
+Phase 4: Durbl mean CAR,0.580,0.791,1.000,no
+Phase 5: BusEq diff mean CAR (high - low),0.593,0.791,1.000,no
+Phase 4: Durbl D1 mean SCAR^2 > expected,0.620,0.796,1.000,no
+Phase 4: Enrgy mean CAR,0.630,0.796,1.000,no
+Phase 5: NoDur diff mean CAR (high - low),0.648,0.798,1.000,no
+Phase 4: Manuf mean CAR,0.711,0.838,1.000,no
+Phase 5: Shops diff mean CAR (high - low),0.716,0.838,1.000,no
+Phase 5: Durbl diff mean CAR (high - low),0.748,0.855,1.000,no
+Phase 4: Hlth mean CAR,0.777,0.859,1.000,no
+Phase 5: Telcm diff mean CAR (high - low),0.789,0.859,1.000,no
+Phase 5: Utils diff mean CAR (high - low),0.806,0.859,1.000,no
+Phase 4: Enrgy mean SCAR (BMP),0.874,0.894,1.000,no
+Phase 4: Hlth mean SCAR (BMP),0.875,0.894,1.000,no
+Phase 4: Manuf mean SCAR (BMP),0.957,0.957,1.000,no

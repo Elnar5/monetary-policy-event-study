@@ -1,0 +1,8 @@
+panel,fomc,placebo_mean,placebo_sd,did,placebo_p,test,share_p_lt_0.05_pct
+diff D1 (median),0.7904778140264378,0.5437283831710896,0.71941003122747,0.24674943085534817,0.724,,
+diff D1 (trailing),1.249278957675918,1.5152862622958683,0.6847693001660197,-0.26600730461995026,0.7725,,
+analytic size,,,,,,diff D1 (median),30.599999999999998
+analytic size,,,,,,diff SCAR (median),3.4000000000000004
+analytic size,,,,,,diff CAR (median),5.5
+analytic size,,,,,,D1 (pooled),1.0
+analytic size,,,,,,mean CAR,3.0

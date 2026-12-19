@@ -9,8 +9,8 @@
 | 4: Statistical inference (Newey–West) | ✅ Done (committed) |
 | 5: Volatility regime split | ✅ Done (committed) |
 | 6: Robustness | ✅ Done (committed) |
-| 7: Results and figures | ⏭️ **Next** |
-| 8: Write-up | Not started |
+| 7: Results and figures | ✅ Done (committed) |
+| 8: Write-up | ⏭️ **Next** |
 
 ## Done so far
 - **Phase 0:** Python 3.13.1 venv. Every package imports, pandas-datareader included (`setuptools`
@@ -89,11 +89,23 @@
   - Multiple testing: 0 of 3 confirmatory tests survive Holm, and 0 of 48 exploratory tests survive
     BH (smallest BH-adjusted p = 0.22).
 
-## Start of next session: Phase 7
-Explain the plan, then wait for "approved". Produce clean, labelled tables and figures in `results/`:
-- the CAR path by event day;
-- the high vs low regime comparison with CIs;
-- the placebo distribution vs the FOMC value (especially diff D1);
-- the robustness overview.
+- **Phase 7 (2026-12-19):** `src/plotting.py`, `scripts/07_figures.py`, `scripts/run_all.py`.
+  - Figures: fig1 CAR path; fig2 regimes with CIs and the MDD zone; fig3 placebo (the key figure);
+    fig4 robustness forest plot. The data behind each figure is in `results/figures/data/`.
+  - Tables T1–T5 in `results/tables/`, as Markdown and CSV.
+  - Checks:
+    - The colour validator passes for blue/orange on white. Orange's contrast is 2.88:1, so every
+      orange series is labelled directly.
+    - Figure 1's CAAR over [-1,+1] equals the Phase 4 mean CAR exactly (-0.08525107107102745).
+    - Every PNG was inspected, and the overlaps found were fixed.
+    - `run_all.py` reruns 02 to 07 in about 43 s, and every committed result reproduces exactly.
 
-To rebuild: run scripts 01, 01b, then 02 to 06, in order (with `.venv\Scripts\python.exe`).
+## Start of next session: Phase 8
+Explain the plan, then wait for "approved".
+- Write `README.md`: problem, data, method, how to reproduce, results with the figures, an honest
+  limitations section (association vs causation; small sample of 87 events, about 43 per regime;
+  MDD about 1.2%; daily data; no fed funds futures surprise measure; the [0,0] exception), and
+  next steps.
+- Write `docs/methodology.md`: the statistics explained for interview preparation.
+
+To rebuild everything: `.venv\Scripts\python.exe scripts\run_all.py` (add `--download` to refresh the data).
